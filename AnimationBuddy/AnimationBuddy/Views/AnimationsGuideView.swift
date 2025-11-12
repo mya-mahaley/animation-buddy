@@ -14,10 +14,10 @@ struct AnimationsGuideView: View {
         case easeIn = "Ease In"
         case easeOut = "Ease Out"
         case easeInOut = "Ease In Out"
+        case spring = "Spring"
         case bouncy = "Bouncy"
         case smooth = "Smooth"
         case snappy = "Snappy"
-        case spring = "Spring"
         case interactiveSpring = "Interactive Spring"
         case interpolatingSpring = "Interpolation Spring"
         
@@ -36,8 +36,22 @@ struct AnimationsGuideView: View {
             case .smooth: Animation.smooth
             case .snappy: Animation.snappy
             case .spring: Animation.spring
-            case .interactiveSpring: Animation.interactiveSpring
-            case .interpolatingSpring: Animation.interpolatingSpring
+            case .interactiveSpring:
+                /// Response: The stiffness of the spring, defined as an approximate duration in seconds. A value of zero requests an infinitely-stiff spring, suitable for driving interactive animations. (Lower == faster)
+
+                /// Damping: the amount of "drag" or friction applied to the motion, determining how bouncy the spring is  0 indicates no damping (the object will bounce forever), while a value close to 1.0 (critical damping) ensures the animation settles at its destination with minimal or no overshoot.
+                
+                /// Blend Duration: This parameter controls how smoothly the interactiveSpring animation transitions (blends) into or out of other concurrent spring animations acting on the same property
+                Animation.interactiveSpring(response: 0.15, dampingFraction: 0.86, blendDuration: 0.25)
+            case .interpolatingSpring:
+                /// Mass: simulated weight of the object (more mass = slower movement and acceleration)
+                
+                /// Stiffness: objects resistance to being stetched (stiffer = snappier)
+                
+                /// Damping: force that slows down the motion and  brings object to rest (lower == long time to slow down == bouncier
+                
+                /// Initial Velocity: starting speed of an animation
+                Animation.interpolatingSpring(mass: 1, stiffness: 1, damping: 0.5, initialVelocity: 10)
             }
         }
     }
@@ -51,32 +65,34 @@ struct AnimationsGuideView: View {
             Color.appBlack
                 .edgesIgnoringSafeArea(.all)
             ScrollView {
-                VStack(spacing: 64) {
+                VStack(spacing: 32) {
                     VStack {
-                        Text("Animations Guide")
-                            .font(.appBold(size: 20))
-                            .foregroundStyle(Color.appGreen)
                         Text(selectedAnimation.rawValue)
                             .multilineTextAlignment(.center)
                             .font(.appBlack(size: 30))
                             .foregroundStyle(Color.appLightGreen)
                             .frame(maxWidth: .infinity, alignment: .center)
                     }
-                    Circle()
-                        .foregroundStyle(Color.appGreen)
-                        .overlay {
-                            Text("Tap to animate!")
-                                .multilineTextAlignment(.center)
-                                .font(.appBold(size: 24))
-                                .foregroundStyle(Color.appBlack)
-                                .frame(maxWidth: .infinity, alignment: .center)
-                        }
-                        .onTapGesture {
-                            toggleScaleEffect()
-                        }
-                        .frame(width: 200, height: 200)
-                        .scaleEffect(scaleEffect)
-                        .animation(selectedAnimation.animation.speed(1.2), value: scaleEffect)
+                    ZStack {
+                        Circle()
+                            .foregroundStyle(Color.white)
+                            .frame(width: 300, height: 300)
+                        Circle()
+                            .foregroundStyle(Color.appGreen.opacity(0.5))
+                            .overlay {
+                                Text("Tap to animate!")
+                                    .multilineTextAlignment(.center)
+                                    .font(.appBold(size: 24))
+                                    .foregroundStyle(Color.appBlack)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                            }
+                            .onTapGesture {
+                                toggleScaleEffect()
+                            }
+                            .frame(width: 200, height: 200)
+                            .scaleEffect(scaleEffect)
+                            .animation(selectedAnimation.animation.speed(0.4), value: scaleEffect)
+                    }
                     
                     LazyVGrid(columns: columns) {
                         ForEach(AnimationBuddy.allCases) { animationBuddy in
@@ -104,7 +120,7 @@ struct AnimationsGuideView: View {
     
     private func toggleScaleEffect() {
         if scaleEffect == 1 {
-            scaleEffect = 1.6
+            scaleEffect = 1.5
         } else {
             scaleEffect = 1
         }

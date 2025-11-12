@@ -8,15 +8,49 @@
 import SwiftUI
 
 struct ImplicitDemoView: View {
+    @State private var animationAmount = 1.0
+    
     var body: some View {
         ZStack {
             Color.appBlack.edgesIgnoringSafeArea(.all)
-            VStack {
-                Text("Implicit Animations")
-                    .font(.appBlack(size: 40))
-                    .foregroundStyle(Color.appLightGreen)
+            ScrollView {
+                VStack {
+                    Text("Implicit Animations + Modifiers")
+                        .font(.appBlack(size: 20))
+                        .foregroundStyle(Color.appGreen)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .multilineTextAlignment(.center)
+                    
+                    ZStack {
+                        Circle()
+                            .foregroundStyle(Color.appLightGreen)
+                            .overlay {
+                                Text("Tap to animate!")
+                                    .multilineTextAlignment(.center)
+                                    .font(.appBold(size: 24))
+                                    .foregroundStyle(Color.appBlack)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                            }
+                            .onTapGesture {
+                                animationAmount += 0.3
+                            }
+                            .frame(width: 200, height: 200)
+                            .scaleEffect(animationAmount)
+                            .animation(
+                                .easeInOut(duration: 2)
+                                .delay(0)
+                                //.repeatCount(2)
+                                .repeatCount(3)
+                                //.repeatCount(3, autoreverses: false)
+                                //.repeatForever()
+                                ,
+                                value: animationAmount
+                            )
+                    }
+                    .padding(30)
+                }
+                .padding()
             }
-            .padding()
         }
     }
 }

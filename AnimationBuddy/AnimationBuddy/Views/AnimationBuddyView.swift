@@ -19,6 +19,9 @@ struct AnimationBuddyView: View {
             Tab("Explicit", systemImage: "moon") {
                 ExplicitDemoView()
             }
+            Tab("Marco", systemImage: "cloud") {
+                AnimatableView()
+            }
             Tab("Transitions", systemImage: "sparkles") {
                 TransitionsDemoView()
             }
